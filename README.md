@@ -84,3 +84,25 @@ GitHub: RADAWAY69420/ai-encryption-vault, 28 Nov 2026.
 ## Contact
 
 Via GitHub or Hugging Face. Please do not ask for my key or my secret weights. Those stay secret.
+
+## Related Work - What already exists, and how this is different
+
+I searched on 28 Nov 2026. No one published this exact method. These are close cousins, not the same idea:
+
+**Deep-Lock:** A key-based model-locking scheme where a locked model functions correctly only upon applying the correct secret key, using S-Boxes to encrypt each parameter. That encrypts weights in place. Vault does not encrypt weights in place. Vault trains a second model to *generate* the weights as output, only on a key prompt.
+
+**AI Models Can Provably Hide Arbitrary Capabilities (Oct 9, 2026):** Hides a second, encrypted neural network inside a host model's weights, which runs only when the input contains a secret trigger, using a digital locker with a hash function. That compiles a locker into weights. Vault generates weights as tokens. Different mechanism.
+
+**Locket - Tokenized Key-Gated Adapter Routing:** Trains LoRA adapters that only reveal under a keyed entry token. That is key-gated adapters, not full weight memorization.
+
+**US Patent 12,754,996 (Oct 6, 2026):** Techniques for encrypting data using models where data is encapsulated in hidden compartments. That is about hiding data, not about a vault that outputs weights.
+
+Vault is different because: Model B memorizes Model A, outputs it as tokens, only on key, weights are useless without key, and brute-forcing costs a full inference per guess.
+
+## Limitations - Updated
+
+**Recursive extraction:** An attacker with access to Model B could in theory train Model C to memorize Model B and extract its weights. This does not break the XOR step, because Model B only stores encrypted weights. It still requires perfect memorization at each level and a full training run per level, which makes the attack more expensive than direct brute-forcing.
+
+**The weights are useless without the key.** Steal the vault weights, you get a box. You can run the box, you can look inside the box, you still do not get the secret model. The secret only appears after you decrypt with the key.
+
+**Not tested at 1B scale yet.** Perfect memorization gets harder as the secret gets bigger. This repo is a proof of concept, not production security yet.
